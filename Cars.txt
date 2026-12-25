@@ -1,0 +1,12 @@
+Registration Number: 123
+Make: vols
+Price: 123.0
+
+Registration Number: 123
+Make: Toyota
+Price: 123.0
+
+Registration Number: 123
+Make: BMW
+Price: 123.0
+

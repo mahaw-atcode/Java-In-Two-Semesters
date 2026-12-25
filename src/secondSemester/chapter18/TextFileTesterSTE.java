@@ -1,0 +1,167 @@
+package secondSemester.chapter18;
+
+import firstSemester.chapter7.EasyScanner;
+import secondSemester.chapter18.Car;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TextFileTesterSTE
+{
+    public static void main(String[] args)
+    {
+        char choice;
+        int count = 0;
+
+        System.out.print("How many cars do you want to enter?: ");
+        int MAX = EasyScanner.nextInt();
+
+
+        // create an empty list to hold Cars
+        List<Car> carList = new ArrayList<>();
+
+
+
+
+        while(count < MAX)
+        {
+            addCar(carList  );
+
+            count++;
+        }
+        writeList(carList);
+
+
+    }
+
+         // method for adding a new car to the list
+    static void addCar(List<Car> carListIn)
+    {
+        String tempReg;
+        String tempMake;
+        double tempPrice;
+
+        System.out.print("Please enter the registration number: ");
+        tempReg =  EasyScanner.nextString();
+        ;
+        System.out.print("Please enter the make: ");
+        tempMake =   EasyScanner.nextString();
+        System.out.print("Please enter the price: ");
+        tempPrice =  EasyScanner.nextDouble();
+        carListIn.add(new Car(tempReg, tempMake, tempPrice));
+    }
+
+    /* method for removing car from the list
+    in a real world application this would need to include some
+    validation
+     */
+    static void removeCar(List<Car> carListIn)
+    {
+        int pos;
+        System.out.println("Enter the position of the car to be removed: ");
+        pos = EasyScanner.nextInt();
+        carListIn.remove(pos - 1);
+    }
+
+    // method for listing details of all cars in the list
+    static void listAll(List<Car> carListIn)
+    {
+        for (Car item : carListIn) {
+            System.out.println(item.getRegistration()
+                    + " "
+                    + item.getMake()
+                    + " "
+                    + item.getPrice()
+            );
+        }
+    }
+
+    // method for  writing the file
+    static void writeList(List<Car> carListIn)
+    {
+        // use try-with-resources to ensure file is closed safely
+        try (
+                /* create a FileWriter object, carFile, that handles the low-level
+                details of writing  the list ot a file which we called  "Cars.txt" */
+                FileWriter carFile = new FileWriter("Cars.txt");
+                /* now create a printWriter object to wrap around carFile.
+                This allows us to use high level functions such as println */
+                PrintWriter carWriter = new PrintWriter(carFile);
+        ) {
+            // write each element of the list to the file
+            for (Car item : carListIn) {
+                carWriter.println("Registration Number: " + item.getRegistration());
+                carWriter.println("Make: " + item.getMake());
+                carWriter.println("Price: " + item.getPrice());  // println can accept a double, and write it as a string
+                carWriter.println();
+            }
+        }
+
+        // handle the exception thrown by the FileWriter methods
+        catch (IOException e) {
+            System.out.println("There was a problem writing  the file");
+        }
+
+    }
+
+    // method for reading the file
+    static void readList(List<Car> carListIn)
+    {
+        String tempReg;
+        String tempMake;
+        String tempStringPrice;
+        double tempDoublePrice;
+
+        // use try-with-resources to ensure file is closed safely
+        try(
+                /* create a FileReader object, carFile, that handles the
+                low-level details of reading the list from the "cars.txt"
+                 */
+                FileReader carFile = new FileReader("Cars.txt");
+                /* now create a BufferedReader object to wrap around carFile;
+                   This allows us to use high-level functions such as readLine()  */
+                BufferedReader carStream = new BufferedReader(carFile);
+        ) {
+            // read the first line of the file
+            tempReg = carStream.readLine();
+            /* read the rest of the first record, then all the rest of
+            the records until the end of the file is reached */
+            while (tempReg != null) // a null string indicates end of file
+            {
+                tempMake = carStream.readLine();
+                tempStringPrice = carStream.readLine();
+                // as this is a text file we have to convert the price to double
+                tempDoublePrice = Double.parseDouble(tempStringPrice);
+                carListIn.add(new Car(tempReg, tempMake, tempDoublePrice));
+                tempReg = carStream.readLine();
+            }
+        }
+
+        // handle the exception thath is thrown by the FileReader constructor if hte file is not found
+        catch(FileNotFoundException e)
+        {
+            System.out.println("\nNo file was read");
+        }
+
+        // handle the exception thrown by the FileReader methods
+        catch(IOException e) {
+            System.out.println("\nThere was a problem reading the file");
+        }
+
+    }
+}
+
+
+/*
+    writing text
+#wrapping....PrintWriter(FileWriter)
+ PrintWriter obj.print() or println()
+
+
+  reading text
+ # wrapping ----- Buffered(FileReader);
+   BufferedReader obj.ReadLine();
+ */
+
+
